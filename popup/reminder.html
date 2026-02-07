@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>提醒</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .reminder-container {
+      background: white;
+      border-radius: 16px;
+      padding: 30px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+      animation: slideIn 0.4s ease-out;
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateY(-30px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .icon {
+      font-size: 64px;
+      margin-bottom: 20px;
+      animation: bell 1s ease-in-out infinite;
+    }
+
+    @keyframes bell {
+      0%, 100% { transform: rotate(0deg); }
+      10%, 30% { transform: rotate(-10deg); }
+      20%, 40% { transform: rotate(10deg); }
+    }
+
+    .reminder-title {
+      font-size: 24px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 15px;
+      word-wrap: break-word;
+    }
+
+    .reminder-description {
+      font-size: 16px;
+      color: #666;
+      line-height: 1.6;
+      margin-bottom: 25px;
+      word-wrap: break-word;
+      white-space: pre-wrap;
+    }
+
+    .reminder-time {
+      font-size: 14px;
+      color: #999;
+      margin-bottom: 25px;
+    }
+
+    .btn-close {
+      background: #667eea;
+      color: white;
+      border: none;
+      padding: 12px 40px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .btn-close:hover {
+      background: #5568d3;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-close:active {
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="reminder-container">
+    <div class="icon">🔔</div>
+    <div class="reminder-title" id="title">提醒标题</div>
+    <div class="reminder-description" id="description">提醒描述</div>
+    <div class="reminder-time" id="time"></div>
+    <button class="btn-close" onclick="closeWindow()">知道了</button>
+  </div>
+
+  <script>
+    // 显示当前时间
+    document.getElementById('time').textContent = new Date().toLocaleString('zh-CN', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+
+    // 接收提醒数据
+    if (window.electronAPI) {
+      window.electronAPI.onReminderData((data) => {
+        console.log('收到提醒数据:', data);
+        if (data.title) {
+          document.getElementById('title').textContent = data.title;
+        }
+        if (data.description) {
+          document.getElementById('description').textContent = data.description;
+        } else {
+          document.getElementById('description').style.display = 'none';
+        }
+      });
+    } else {
+      // 测试数据（在浏览器中打开时使用）
+      document.getElementById('title').textContent = '测试提醒';
+      document.getElementById('description').textContent = '这是一个测试提醒';
+    }
+
+    // 关闭窗口
+    function closeWindow() {
+      if (window.electronAPI) {
+        window.close();
+      } else {
+        window.close();
+      }
+    }
+
+    // 播放提示音（可选）
+    try {
+      const audio = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBjOM0fPTgjMGHm7A7+OZSA0PVKzn77BdGAg+ltryxnMlBS5+zPLaizsIGGS57OihUBELTKXh8bllHAU2jdXzzn0pBSh4yO/eizwKE2Cy6OyrWBUIQJrZ8sFuIwU0htPx1YU3Bxlqu+3mnUsPDlGp5O+yYRoGO5DU8cZ0JgQpd8jv3pBAChNgsunqqlYVCkOc3PLDcSMGM4TR89F+KwUnesjv3Is/Ch1mu+vhoVARCkyk4fGxZBsIMI3U8s6CLgYeb8Lv45ZLDhBUq+Xvs2EbCTuP1PLJeCcHKnjI6+WNQQ0TXrTo6KdUEwpCnNzxxnQjBzKFz/HTgjcIGWq77OajUxILSqPj8bJjHQc6j9byz3wsByl4yPDajj4KFF+06OaYTREJPJXZ8cp1JgcufMjv3Y1DC');
+      audio.volume = 0.3;
+      audio.play().catch(e => console.log('无法播放提示音'));
+    } catch (e) {
+      console.log('提示音播放失败');
+    }
+
+    // 自动聚焦关闭按钮
+    document.querySelector('.btn-close').focus();
+
+    // 按ESC键关闭
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeWindow();
+      }
+    });
+  </script>
+</body>
+</html>

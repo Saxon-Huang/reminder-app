@@ -1,0 +1,10 @@
+{
+    "env": {
+        // "HTTP_PROXY": "http://127.0.0.1:7890",
+        // "HTTPS_PROXY": "http://127.0.0.1:7890",
+        "ANTHROPIC_BASE_URL": "https://yibuapi.com",
+        "ANTHROPIC_AUTH_TOKEN": "sk-bF9MNF1aqhdxu9ggIvXtkaLc0clV7EQLYjxmck1p23LS3xKj",
+        "ANTHROPIC_MODEL": "claude-sonnet-4-5-20250929",
+        "ANTHROPIC_SMALL_FAST_MODEL": "claude-haiku-4-5-20251001"
+    }
+}

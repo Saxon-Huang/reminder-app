@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>提醒事项管理</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>📋 提醒事项管理</h1>
+      <button id="addBtn" class="btn btn-primary">+ 新增提醒</button>
+    </header>
+
+    <div class="filters">
+      <button class="filter-btn active" data-filter="all">全部</button>
+      <button class="filter-btn" data-filter="once">单次</button>
+      <button class="filter-btn" data-filter="recurring">重复</button>
+      <button class="filter-btn" data-filter="deadline">截止</button>
+      <button class="filter-btn" data-filter="completed">已完成</button>
+    </div>
+
+    <div id="remindersList" class="reminders-list">
+      <!-- 动态加载提醒列表 -->
+    </div>
+  </div>
+
+  <!-- 添加/编辑提醒模态框 -->
+  <div id="reminderModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modalTitle">新增提醒</h2>
+        <span class="close">&times;</span>
+      </div>
+      
+      <form id="reminderForm">
+        <input type="hidden" id="reminderId">
+        
+        <div class="form-group">
+          <label for="title">标题 *</label>
+          <input type="text" id="title" required placeholder="请输入提醒标题">
+        </div>
+        
+        <div class="form-group">
+          <label for="description">描述</label>
+          <textarea id="description" rows="3" placeholder="请输入详细描述"></textarea>
+        </div>
+        
+        <div class="form-group">
+          <label for="type">提醒类型 *</label>
+          <select id="type" required>
+            <option value="">请选择</option>
+            <option value="once">单次提醒</option>
+            <option value="recurring">重复提醒</option>
+            <option value="deadline">截止提醒</option>
+          </select>
+        </div>
+        
+        <!-- 单次提醒配置 -->
+        <div id="onceConfig" class="config-section" style="display: none;">
+          <div class="form-group">
+            <label for="onceDatetime">提醒时间 *</label>
+            <input type="datetime-local" id="onceDatetime">
+          </div>
+        </div>
+        
+        <!-- 重复提醒配置 -->
+        <div id="recurringConfig" class="config-section" style="display: none;">
+          <div class="form-group">
+            <label for="pattern">重复模式 *</label>
+            <select id="pattern">
+              <option value="">请选择</option>
+              <option value="daily">每天</option>
+              <option value="weekly">每周</option>
+              <option value="monthly">每月</option>
+              <option value="yearly">每年</option>
+              <option value="interval">间隔</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label for="time">时间 *</label>
+            <input type="time" id="time">
+          </div>
+          
+          <!-- 每天配置 -->
+          <div id="dailyConfig" class="sub-config" style="display: none;">
+            <div class="form-group">
+              <label>日期类型</label>
+              <select id="dayType">
+                <option value="all">全部</option>
+                <option value="workday">仅工作日</option>
+                <option value="weekend">仅周末</option>
+              </select>
+            </div>
+          </div>
+          
+          <!-- 每周配置 -->
+          <div id="weeklyConfig" class="sub-config" style="display: none;">
+            <div class="form-group">
+              <label>选择周几 *</label>
+              <div class="checkbox-group">
+                <label><input type="checkbox" name="daysOfWeek" value="1"> 周一</label>
+                <label><input type="checkbox" name="daysOfWeek" value="2"> 周二</label>
+                <label><input type="checkbox" name="daysOfWeek" value="3"> 周三</label>
+                <label><input type="checkbox" name="daysOfWeek" value="4"> 周四</label>
+                <label><input type="checkbox" name="daysOfWeek" value="5"> 周五</label>
+                <label><input type="checkbox" name="daysOfWeek" value="6"> 周六</label>
+                <label><input type="checkbox" name="daysOfWeek" value="0"> 周日</label>
+              </div>
+            </div>
+          </div>
+          
+          <!-- 每月配置 -->
+          <div id="monthlyConfig" class="sub-config" style="display: none;">
+            <div class="form-group">
+              <label for="dayOfMonth">每月几号 *</label>
+              <input type="number" id="dayOfMonth" min="1" max="31" placeholder="1-31">
+            </div>
+          </div>
+          
+          <!-- 每年配置 -->
+          <div id="yearlyConfig" class="sub-config" style="display: none;">
+            <div class="form-group">
+              <label for="month">月份 *</label>
+              <input type="number" id="month" min="1" max="12" placeholder="1-12">
+            </div>
+            <div class="form-group">
+              <label for="day">日期 *</label>
+              <input type="number" id="day" min="1" max="31" placeholder="1-31">
+            </div>
+          </div>
+          
+          <!-- 间隔配置 -->
+          <div id="intervalConfig" class="sub-config" style="display: none;">
+            <div class="form-group">
+              <label for="every">间隔 *</label>
+              <input type="number" id="every" min="1" placeholder="数字">
+            </div>
+            <div class="form-group">
+              <label for="unit">单位 *</label>
+              <select id="unit">
+                <option value="day">天</option>
+                <option value="week">周</option>
+                <option value="month">月</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="startDate">起始日期 *</label>
+              <input type="date" id="startDate">
+            </div>
+          </div>
+        </div>
+        
+        <!-- 截止提醒配置 -->
+        <div id="deadlineConfig" class="config-section" style="display: none;">
+          <div class="form-group">
+            <label for="deadline">截止时间 *</label>
+            <input type="datetime-local" id="deadline">
+          </div>
+          
+          <div class="form-group">
+            <label>提醒时间点</label>
+            <div id="remindAtList">
+              <div class="remind-at-item">
+                <input type="number" class="remind-before" min="1" placeholder="数字" value="1">
+                <select class="remind-unit">
+                  <option value="minute">分钟</option>
+                  <option value="hour">小时</option>
+                  <option value="day" selected>天</option>
+                </select>
+                <span>前提醒</span>
+              </div>
+            </div>
+            <button type="button" id="addRemindAt" class="btn btn-secondary btn-sm">+ 添加提醒点</button>
+          </div>
+        </div>
+        
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" id="cancelBtn">取消</button>
+          <button type="submit" class="btn btn-primary">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
